@@ -1779,7 +1779,7 @@
     "ja": "推定使用量 {0} / {1}",
     "tr": "Tahmini kullanım {0} / {1}",
     "es": "Uso estimado {0} / {1}",
-    "cs": "Odhadované využití {0} z {1}"
+    "cs": "Odhadované využití {0} z {1}"
   },
   "Xaml.DataUsagePercent": {
     "zh-CN": "{0:0.0}%",
@@ -1806,7 +1806,7 @@
     "ja": "データはディスクの先頭（内周）から書き込まれるため、コンピューターやプレーヤーは先頭から読み取れます。",
     "tr": "Veriler diskin iç kenarından başlayarak yazılır; bilgisayarlar ve oynatıcılar diski baştan okuyabilir.",
     "es": "Los datos comienzan en el borde interior del disco, por lo que ordenadores y reproductores pueden leerlos desde el principio.",
-    "cs": "Data začínají na vnitřním okraji disku, takže je počítače a přehrávače mohou číst od začátku."
+    "cs": "Data začínají na vnitřním okraji disku, takže je počítače a přehrávače mohou číst od začátku."
   },
   "Xaml.DataDvdVideoInnerHint": {
     "zh-CN": "已检测到 DVD-Video（VIDEO_TS），并放在光盘起始位置；播放器可从内圈读取视频结构。",
@@ -1815,7 +1815,7 @@
     "ja": "DVD-Video（VIDEO_TS）を検出し、ディスク先頭に配置しました。プレーヤーは内周から映像構造を読み取れます。",
     "tr": "DVD-Video (VIDEO_TS) algılandı ve diskin başına yerleştirildi; oynatıcılar video yapısını iç kenardan okuyabilir.",
     "es": "Se detectó DVD-Video (VIDEO_TS) y se colocó al inicio del disco; los reproductores pueden leer la estructura de vídeo desde el borde interior.",
-    "cs": "Bylo zjištěno DVD-Video (VIDEO_TS) a je umístěno na začátku disku; přehrávače mohou číst strukturu videa od vnitřního okraje."
+    "cs": "Bylo zjištěno DVD-Video (VIDEO_TS) a je umístěno na začátku disku; přehrávače mohou číst strukturu videa od vnitřního okraje."
   },
   "Xaml.DataDvdVideoOuterHint": {
     "zh-CN": "DVD-Video 通常需要位于光盘起始位置；外圈放置可能无法被播放器识别。",
@@ -1833,7 +1833,7 @@
     "ja": "オーディオファイルは通常のデータとして書き込まれます。CD プレーヤーで再生するには、フォルダーを空にして音声トラックモードを使用してください。",
     "tr": "Ses dosyaları normal veri olarak yazılır; CD çalarlarda oynatmak için klasörü boşaltıp ses parçası modunu kullanın.",
     "es": "Los archivos de audio se guardan como datos normales; vacíe la carpeta para usar el modo de pista de audio en reproductores de CD.",
-    "cs": "Zvukové soubory se zapisují jako běžná data; pro přehrávání na CD přehrávačích vyprázdněte složku a použijte režim zvukové stopy."
+    "cs": "Zvukové soubory se zapisují jako běžná data; pro přehrávání na CD přehrávačích vyprázdněte složku a použijte režim zvukové stopy."
   },
   "Xaml.Folder": {
     "zh-CN": "文件夹",
