@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [1.9.1] - 2026-12-06
+
+### 中文
+
+- 修复在 Wine 下实时预览、影调预览或文件区覆盖层加载后覆盖同一 PNG 时出现 `File has a user-mapped section` 错误：预览和覆盖层改为从内存中的字节解码，不再让 WPF 保留源文件的内存映射；新增同一覆盖层连续应用两次的回归测试。
+
+### English
+
+- Fixed `File has a user-mapped section` when live previews, tone previews or the file-region overlay loaded and then replaced the same PNG under Wine. Previews and overlays now decode from private in-memory bytes instead of leaving WPF a file-backed mapping. Added a regression that applies the same overlay twice.
+
 ## [1.9.0] - 2026-12-06
 
 ### 中文
