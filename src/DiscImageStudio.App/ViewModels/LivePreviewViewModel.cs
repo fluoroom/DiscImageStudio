@@ -1792,7 +1792,11 @@ public partial class LivePreviewViewModel : ObservableObject
 
         try
         {
-            using FileStream stream = new(outputPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            // Decode from private bytes so the displayed bitmap never keeps a file
+            // mapping open; Wine can hold that mapping and then reject later deletes or
+            // rewrites of the same cache file with ERROR_USER_MAPPED_FILE.
+            byte[] encoded = File.ReadAllBytes(outputPath);
+            using MemoryStream stream = new(encoded, writable: false);
             System.Windows.Media.Imaging.BitmapImage bitmap = new();
             bitmap.BeginInit();
             bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;

@@ -401,12 +401,11 @@ public partial class ToneViewModel : ObservableObject
                 return;
             }
 
+            // Read private bytes instead of leaving WPF a file-backed stream to map;
+            // Wine can keep that mapping open past the end of this method.
+            byte[] encoded = File.ReadAllBytes(outputPath);
             BitmapImage bitmap = new();
-            using (FileStream stream = new(
-                outputPath,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite))
+            using (MemoryStream stream = new(encoded, writable: false))
             {
                 bitmap.BeginInit();
                 bitmap.CacheOption = BitmapCacheOption.OnLoad;

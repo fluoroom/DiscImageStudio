@@ -347,6 +347,9 @@ internal static class FilePlacementPreviewTests
         double areaEstimate = Math.Sqrt((24 * 24 + 58 * 58) / 2.0);
         Require(Math.Abs(exact - areaEstimate) > 1, "cubic test separates exact geometry from area approximation");
         FileRegionPreviewOverlay.ApplyDvd(path, actual, 2048, 4096);
+        // The overlay decodes and then replaces the same PNG. Reapplying it catches a
+        // decoder that keeps the source file memory-mapped (ERROR_USER_MAPPED_FILE).
+        FileRegionPreviewOverlay.ApplyDvd(path, actual, 2048, 4096);
         BitmapSource bitmap = ReadPng(path);
         Require(SampleRadius(bitmap, 24 + .5, dvd: true) == Blue, "DVD inner file area is blue");
         Require(SampleRadius(bitmap, exact + .5, dvd: true) == Colors.Red, "DVD drawing keeps its original pixels");
@@ -453,7 +456,10 @@ internal static class FilePlacementPreviewTests
 
     private static BitmapSource ReadPng(string path)
     {
-        using FileStream stream = File.OpenRead(path);
+        // Keep the decoded frame off a file-backed stream: the tests rewrite these
+        // previews, and Wine can keep the WPF mapping alive (ERROR_USER_MAPPED_FILE).
+        byte[] encoded = File.ReadAllBytes(path);
+        using MemoryStream stream = new(encoded, writable: false);
         return BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0];
     }
 

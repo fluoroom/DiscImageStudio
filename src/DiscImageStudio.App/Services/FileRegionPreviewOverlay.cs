@@ -60,21 +60,32 @@ internal static class FileRegionPreviewOverlay
         double? cdImageOuterRadius = null)
     {
         token.ThrowIfCancellationRequested();
-        BitmapSource source;
-        using (FileStream input = File.OpenRead(path))
+        // Decode from a private byte buffer instead of a FileStream. WPF can leave a
+        // user-mapped section on the source file even with BitmapCacheOption.OnLoad;
+        // overwriting that same path then fails with ERROR_USER_MAPPED_FILE (notably
+        // under Wine). The bytes are copied before the overlay rewrites the PNG.
+        byte[] encoded = File.ReadAllBytes(path);
+        int size;
+        int stride;
+        double dpiX;
+        double dpiY;
+        byte[] pixels;
+        using (MemoryStream input = new(encoded, writable: false))
         {
             BitmapDecoder decoder = BitmapDecoder.Create(input,
                 BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-            source = decoder.Frames[0];
+            BitmapSource source = decoder.Frames[0];
+            if (source.PixelWidth != source.PixelHeight)
+                throw new ArgumentException("Disc previews must be square.", nameof(path));
+            if (source.Format != PixelFormats.Bgra32)
+                source = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+            size = source.PixelWidth;
+            stride = checked(size * 4);
+            dpiX = source.DpiX;
+            dpiY = source.DpiY;
+            pixels = new byte[checked(stride * size)];
+            source.CopyPixels(pixels, stride, 0);
         }
-        if (source.PixelWidth != source.PixelHeight)
-            throw new ArgumentException("Disc previews must be square.", nameof(path));
-        if (source.Format != PixelFormats.Bgra32)
-            source = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
-        int size = source.PixelWidth;
-        int stride = checked(size * 4);
-        byte[] pixels = new byte[checked(stride * size)];
-        source.CopyPixels(pixels, stride, 0);
         double centre = cdImageOuterRadius.HasValue ? size / 2.0 : (size - 1) / 2.0;
         double mmPerPixel = (cdImageOuterRadius ?? outer) * 2 / (dvdPixelCoordinates ? size - 1 : size);
         double innerSquared = inner * inner, outerSquared = outer * outer;
@@ -101,7 +112,7 @@ internal static class FileRegionPreviewOverlay
             }
         }
         token.ThrowIfCancellationRequested();
-        BitmapSource result = BitmapSource.Create(size, size, source.DpiX, source.DpiY,
+        BitmapSource result = BitmapSource.Create(size, size, dpiX, dpiY,
             PixelFormats.Bgra32, null, pixels, stride);
         PngBitmapEncoder encoder = new();
         encoder.Frames.Add(BitmapFrame.Create(result));

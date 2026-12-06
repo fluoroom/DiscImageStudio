@@ -138,6 +138,12 @@ if (args is ["--test-dvd-rgbk-artwork", string rgbkComposite, string rgbkMeasure
     return;
 }
 
+if (args is ["--test-file-preview"])
+{
+    FilePlacementPreviewTests.Run();
+    return;
+}
+
 if (args is ["--test-data-region"])
 {
     DesignDataRegionTests.Run();
