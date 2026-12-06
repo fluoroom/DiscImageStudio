@@ -1745,6 +1745,96 @@
     "es": "Archivos del disco",
     "cs": "Soubory na disku"
   },
+  "Xaml.DataContentFiles": {
+    "zh-CN": "数据文件",
+    "en": "Data files",
+    "zh-TW": "資料檔案",
+    "ja": "データファイル",
+    "tr": "Veri dosyaları",
+    "es": "Archivos de datos",
+    "cs": "Datové soubory"
+  },
+  "Xaml.DataContentDvdVideo": {
+    "zh-CN": "DVD 视频",
+    "en": "DVD-Video",
+    "zh-TW": "DVD 影片",
+    "ja": "DVD ビデオ",
+    "tr": "DVD video",
+    "es": "DVD de vídeo",
+    "cs": "DVD video"
+  },
+  "Xaml.DataContentAudioFiles": {
+    "zh-CN": "音频文件",
+    "en": "Audio files",
+    "zh-TW": "音訊檔案",
+    "ja": "オーディオファイル",
+    "tr": "Ses dosyaları",
+    "es": "Archivos de audio",
+    "cs": "Zvukové soubory"
+  },
+  "Xaml.DataUsageSummary": {
+    "zh-CN": "预计占用 {0} / {1}",
+    "en": "Estimated use {0} / {1}",
+    "zh-TW": "預計佔用 {0} / {1}",
+    "ja": "推定使用量 {0} / {1}",
+    "tr": "Tahmini kullanım {0} / {1}",
+    "es": "Uso estimado {0} / {1}",
+    "cs": "Odhadované využití {0} z {1}"
+  },
+  "Xaml.DataUsagePercent": {
+    "zh-CN": "{0:0.0}%",
+    "en": "{0:0.0}%",
+    "zh-TW": "{0:0.0}%",
+    "ja": "{0:0.0}%",
+    "tr": "{0:0.0}%",
+    "es": "{0:0.0}%",
+    "cs": "{0:0.0}%"
+  },
+  "Xaml.DataUsageFiles": {
+    "zh-CN": "{0} 个文件 · {1} 个目录",
+    "en": "{0} files · {1} directories",
+    "zh-TW": "{0} 個檔案 · {1} 個目錄",
+    "ja": "{0} ファイル · {1} ディレクトリ",
+    "tr": "{0} dosya · {1} dizin",
+    "es": "{0} archivos · {1} carpetas",
+    "cs": "{0} souborů · {1} složek"
+  },
+  "Xaml.DataInnerStartHint": {
+    "zh-CN": "数据从盘片起始位置写入，电脑与播放器可从内圈读取。",
+    "en": "Data starts at the inner edge of the disc, so computers and players can read it from the beginning.",
+    "zh-TW": "資料從碟片起始位置寫入，電腦與播放器可從內圈讀取。",
+    "ja": "データはディスクの先頭（内周）から書き込まれるため、コンピューターやプレーヤーは先頭から読み取れます。",
+    "tr": "Veriler diskin iç kenarından başlayarak yazılır; bilgisayarlar ve oynatıcılar diski baştan okuyabilir.",
+    "es": "Los datos comienzan en el borde interior del disco, por lo que ordenadores y reproductores pueden leerlos desde el principio.",
+    "cs": "Data začínají na vnitřním okraji disku, takže je počítače a přehrávače mohou číst od začátku."
+  },
+  "Xaml.DataDvdVideoInnerHint": {
+    "zh-CN": "已检测到 DVD-Video（VIDEO_TS），并放在光盘起始位置；播放器可从内圈读取视频结构。",
+    "en": "DVD-Video (VIDEO_TS) detected and placed at the start of the disc; players can read the video structure from the inner edge.",
+    "zh-TW": "已偵測到 DVD-Video（VIDEO_TS），並放在光碟起始位置；播放器可從內圈讀取影片結構。",
+    "ja": "DVD-Video（VIDEO_TS）を検出し、ディスク先頭に配置しました。プレーヤーは内周から映像構造を読み取れます。",
+    "tr": "DVD-Video (VIDEO_TS) algılandı ve diskin başına yerleştirildi; oynatıcılar video yapısını iç kenardan okuyabilir.",
+    "es": "Se detectó DVD-Video (VIDEO_TS) y se colocó al inicio del disco; los reproductores pueden leer la estructura de vídeo desde el borde interior.",
+    "cs": "Bylo zjištěno DVD-Video (VIDEO_TS) a je umístěno na začátku disku; přehrávače mohou číst strukturu videa od vnitřního okraje."
+  },
+  "Xaml.DataDvdVideoOuterHint": {
+    "zh-CN": "DVD-Video 通常需要位于光盘起始位置；外圈放置可能无法被播放器识别。",
+    "en": "DVD-Video normally needs to start at the inner edge; players may not recognize it in the outer ring.",
+    "zh-TW": "DVD-Video 通常需要位於光碟起始位置；外圈放置可能無法被播放器辨識。",
+    "ja": "DVD-Video は通常ディスク先頭に配置する必要があります。外周に置くとプレーヤーが認識できない場合があります。",
+    "tr": "DVD-Video normalde diskin iç kenarından başlamalıdır; dış halkada oynatıcılar tarafından tanınmayabilir.",
+    "es": "DVD-Video normalmente debe empezar en el borde interior; es posible que los reproductores no lo reconozcan en la zona exterior.",
+    "cs": "DVD-Video obvykle musí začínat na vnitřním okraji; přehrávače jej ve vnějším prstenci nemusí rozpoznat."
+  },
+  "Xaml.DataAudioAsDataHint": {
+    "zh-CN": "音频文件会作为普通数据写入；如需 CD 机播放，请清空文件夹以使用音轨模式。",
+    "en": "Audio files are stored as ordinary data; clear the folder to use the audio-track mode for CD players.",
+    "zh-TW": "音訊檔案會作為一般資料寫入；如需 CD 播放機播放，請清空資料夾以使用音軌模式。",
+    "ja": "オーディオファイルは通常のデータとして書き込まれます。CD プレーヤーで再生するには、フォルダーを空にして音声トラックモードを使用してください。",
+    "tr": "Ses dosyaları normal veri olarak yazılır; CD çalarlarda oynatmak için klasörü boşaltıp ses parçası modunu kullanın.",
+    "es": "Los archivos de audio se guardan como datos normales; vacíe la carpeta para usar el modo de pista de audio en reproductores de CD.",
+    "cs": "Zvukové soubory se zapisují jako běžná data; pro přehrávání na CD přehrávačích vyprázdněte složku a použijte režim zvukové stopy."
+  },
   "Xaml.Folder": {
     "zh-CN": "文件夹",
     "en": "Folder",

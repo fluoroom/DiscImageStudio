@@ -121,6 +121,41 @@ public partial class DesignViewModel : ObservableObject
     [ObservableProperty]
     private string _dataRegionOverflowText = string.Empty;
 
+    // The successful plan also carries the capacity estimate shown in the files card and
+    // over the design canvas. The text is rebuilt from the plan on language changes so
+    // switching languages never rescans the folder.
+    private DataRegionPlan? _dataPlan;
+
+    [ObservableProperty]
+    private string _dataKindLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _dataUsageText = string.Empty;
+
+    [ObservableProperty]
+    private string _dataUsageSizeText = string.Empty;
+
+    [ObservableProperty]
+    private string _dataUsageDetailText = string.Empty;
+
+    [ObservableProperty]
+    private string _dataUsagePercentText = string.Empty;
+
+    [ObservableProperty]
+    private double _dataUsagePercentValue;
+
+    [ObservableProperty]
+    private bool _hasDataEstimate;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDataContentHint))]
+    private string _dataContentHint = string.Empty;
+
+    [ObservableProperty]
+    private bool _dataContentHintIsWarning;
+
+    public bool HasDataContentHint => DataContentHint.Length > 0;
+
     public RelayCommand BrowseDataCommand => _shell.Export.BrowseDataCommand;
 
     public ObservableCollection<DesignLayerViewModel> Layers { get; } = [];
@@ -448,22 +483,129 @@ public partial class DesignViewModel : ObservableObject
         OnPropertyChanged(nameof(CanvasOuterRadiusMm));
         // The previous family's rings describe a different disc: drop them before the new
         // plan lands, then plan immediately because every input just changed.
+        _dataPlan = null;
         DataRegions = null;
         DataRegionOverflow = false;
         DataRegionOverflowText = string.Empty;
+        ClearDataSummary();
         RefreshGeometry();
         _dataRegionTimer.Stop();
         RecomputeDataRegion();
     }
 
-    /// <summary>The overflow warning is the only localized guide text; refresh it on language
-    /// changes.</summary>
+    /// <summary>The overflow warning and the data estimate are localized cached text; refresh
+    /// them from the current plan on language changes.</summary>
     private void RefreshDataRegionText()
     {
         if (DataRegionOverflow)
         {
             DataRegionOverflowText = L.T("Xaml.DataRegionOverflow");
         }
+
+        RefreshDataSummary();
+    }
+
+    /// <summary>Points the current family's on-disc folder at <paramref name="directory"/>.
+    /// Used by the folder picker and by dropping a folder on the design page. A selected
+    /// VIDEO_TS folder is normalized to its parent, and DVD-Video stays at the inner edge
+    /// where players look for the video manager.</summary>
+    public bool SetDataDirectory(string directory)
+    {
+        if (_windowClosed || _shell.IsBusy || string.IsNullOrWhiteSpace(directory))
+        {
+            return false;
+        }
+
+        string normalized;
+        try
+        {
+            normalized = DataContentInspector.NormalizeSelection(directory);
+        }
+        catch (Exception exception) when (exception is ArgumentException
+                                              or IOException
+                                              or NotSupportedException
+                                              or UnauthorizedAccessException
+                                              or System.Security.SecurityException)
+        {
+            return false;
+        }
+
+        if (!Directory.Exists(normalized))
+        {
+            return false;
+        }
+
+        DiscDataContent content = DataContentInspector.Inspect(normalized);
+        switch (Family)
+        {
+            case OpticalDiscFamily.Dvd:
+                _state.DvdDataDirectory = normalized;
+                if (DataContentInspector.RequiresInnerStart(content.Kind))
+                {
+                    _state.DvdFilesAtOuterRing = false;
+                }
+
+                break;
+            case OpticalDiscFamily.BluRay:
+                _state.BdDataDirectory = normalized;
+                break;
+            default:
+                _state.CdDataDirectory = normalized;
+                break;
+        }
+
+        return true;
+    }
+
+    /// <summary>Rebuilds the cached estimate text from the last successful plan, without
+    /// touching the folder or the layout.</summary>
+    private void RefreshDataSummary()
+    {
+        if (_dataPlan is not { } plan)
+        {
+            ClearDataSummary();
+            return;
+        }
+
+        DataKindLabel = L.T(plan.ContentKind switch
+        {
+            DiscDataContentKind.DvdVideo => "Xaml.DataContentDvdVideo",
+            DiscDataContentKind.AudioFiles => "Xaml.DataContentAudioFiles",
+            _ => "Xaml.DataContentFiles",
+        });
+        string occupied = DataSizeFormatter.Format(plan.OccupiedBytes);
+        DataUsageSizeText = occupied;
+        DataUsageText = L.Format("Xaml.DataUsageSummary", occupied,
+            DataSizeFormatter.Format(plan.UsableBytes));
+        DataUsageDetailText = L.Format("Xaml.DataUsageFiles", plan.FileCount, plan.DirectoryCount);
+        DataUsagePercentText = L.Format("Xaml.DataUsagePercent", plan.Fraction * 100);
+        DataUsagePercentValue = Math.Clamp(plan.Fraction * 100, 0, 100);
+        HasDataEstimate = true;
+
+        bool outer = plan.FilesAtOuterRing;
+        DataContentHint = plan.ContentKind switch
+        {
+            DiscDataContentKind.DvdVideo => outer
+                ? L.T("Xaml.DataDvdVideoOuterHint")
+                : L.T("Xaml.DataDvdVideoInnerHint"),
+            DiscDataContentKind.AudioFiles when Family == OpticalDiscFamily.CompactDisc
+                => L.T("Xaml.DataAudioAsDataHint"),
+            _ => outer ? string.Empty : L.T("Xaml.DataInnerStartHint"),
+        };
+        DataContentHintIsWarning = plan.ContentKind == DiscDataContentKind.DvdVideo && outer;
+    }
+
+    private void ClearDataSummary()
+    {
+        DataKindLabel = string.Empty;
+        DataUsageText = string.Empty;
+        DataUsageSizeText = string.Empty;
+        DataUsageDetailText = string.Empty;
+        DataUsagePercentText = string.Empty;
+        DataUsagePercentValue = 0;
+        HasDataEstimate = false;
+        DataContentHint = string.Empty;
+        DataContentHintIsWarning = false;
     }
 
     // ---- Data region guide ----
@@ -569,13 +711,13 @@ public partial class DesignViewModel : ObservableObject
                     // Fields are temporarily incomplete while a project or preset is applied.
                 }
 
-                IReadOnlyList<DataRegionMm>? regions = null;
+                DataRegionPlan? plan = null;
                 bool overflow = false;
                 if (inputs is not null)
                 {
                     try
                     {
-                        regions = await StaWorker.RunAsync(() => DataRegionPlanner.Compute(inputs));
+                        plan = await StaWorker.RunAsync(() => DataRegionPlanner.Compute(inputs));
                     }
                     catch (DataRegionCapacityException)
                     {
@@ -598,9 +740,11 @@ public partial class DesignViewModel : ObservableObject
                     continue;
                 }
 
-                DataRegions = regions;
+                _dataPlan = plan;
+                DataRegions = plan?.Regions;
                 DataRegionOverflow = overflow;
                 DataRegionOverflowText = overflow ? L.T("Xaml.DataRegionOverflow") : string.Empty;
+                RefreshDataSummary();
                 CanvasChanged?.Invoke();
             }
             while (_dataRegionPending && !_windowClosed);

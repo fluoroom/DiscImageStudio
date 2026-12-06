@@ -23,6 +23,27 @@ internal sealed record DataRegionInputs(
     double PitchQuadratic,
     double PitchCubic);
 
+/// <summary>A successful data-region plan: the annuli the design canvas paints plus the
+/// capacity estimate the page shows. Occupied sectors are the filesystem metadata plus the
+/// file extents in the real layout; the dispersion reserve the guide paints is not file data
+/// and is deliberately not counted in the estimate.</summary>
+internal sealed record DataRegionPlan(
+    IReadOnlyList<DesignViewModel.DataRegionMm> Regions,
+    DiscDataContentKind ContentKind,
+    bool FilesAtOuterRing,
+    long OccupiedSectors,
+    long UsableSectors,
+    long FileBytes,
+    int FileCount,
+    int DirectoryCount)
+{
+    internal long OccupiedBytes => checked(OccupiedSectors * Iso9660ImageWriter.LogicalSectorBytes);
+
+    internal long UsableBytes => checked(UsableSectors * Iso9660ImageWriter.LogicalSectorBytes);
+
+    internal double Fraction => UsableSectors == 0 ? 0 : (double)OccupiedSectors / UsableSectors;
+}
+
 /// <summary>The layout planner rejected the data because it cannot fit the disc (or the
 /// family's format), as opposed to invalid geometry that hides the guide silently.</summary>
 internal sealed class DataRegionCapacityException : Exception
@@ -36,10 +57,11 @@ internal sealed class DataRegionCapacityException : Exception
 /// <summary>Computes the design guide's occupied annuli with the same planners the export
 /// and tone preview use, including the usable (writable) sector count rather than the
 /// physical geometry. Metadata and file data stay separate regions: outer-ring files still
-/// leave their filesystem metadata at the inner edge.</summary>
+/// leave their filesystem metadata at the inner edge. The same pass reports the estimated
+/// physical capacity the data will take, which the design page previews next to the disc.</summary>
 internal static class DataRegionPlanner
 {
-    internal static IReadOnlyList<DesignViewModel.DataRegionMm>? Compute(DataRegionInputs inputs)
+    internal static DataRegionPlan? Compute(DataRegionInputs inputs)
     {
         if (inputs.Directory.Length == 0)
         {
@@ -61,7 +83,7 @@ internal static class DataRegionPlanner
         }
     }
 
-    private static IReadOnlyList<DesignViewModel.DataRegionMm> ComputeCd(DataRegionInputs inputs)
+    private static DataRegionPlan ComputeCd(DataRegionInputs inputs)
     {
         CdDiscParameters parameters = new(
             inputs.InnerRadiusMm,
@@ -73,13 +95,20 @@ internal static class DataRegionPlanner
             UsableSectors: inputs.UsableSectors);
         CdDataLayoutPlan plan = CdDataImageGenerator.PrepareLayout(
             inputs.Directory, parameters, inputs.VolumeLabel, inputs.FilesAtOuterRing);
-        return IsoDataRegions(parameters.InnerRadiusMm, parameters.OuterRadiusMm,
+        IReadOnlyList<DesignViewModel.DataRegionMm> regions = IsoDataRegions(
+            parameters.InnerRadiusMm, parameters.OuterRadiusMm,
             plan.MetadataEndLbaExclusive, plan.FileDataStartLba, plan.DataEndLbaExclusive,
             FilesystemMetadataBudget.ReserveSectors(plan.FileCount),
             lba => parameters.RadiusFromByte((long)lba * CdDiscParameters.BytesPerSector));
+        long occupied = plan.FilesAtOuterRing
+            ? (long)plan.MetadataEndLbaExclusive + plan.DataEndLbaExclusive - plan.FileDataStartLba
+            : plan.DataEndLbaExclusive;
+        DiscDataContent content = DataContentInspector.Inspect(inputs.Directory);
+        return new DataRegionPlan(regions, content.Kind, plan.FilesAtOuterRing, occupied,
+            parameters.OutputSectors, plan.FileBytes, plan.FileCount, plan.DirectoryCount);
     }
 
-    private static IReadOnlyList<DesignViewModel.DataRegionMm> ComputeDvd(DataRegionInputs inputs)
+    private static DataRegionPlan ComputeDvd(DataRegionInputs inputs)
     {
         DvdStreamingOptions options = new(
             checked((uint)inputs.TotalSectors),
@@ -99,13 +128,20 @@ internal static class DataRegionPlanner
         DvdTrackGeometry geometry = DvdTrackGeometry.Create(
             inputs.InnerRadiusMm, inputs.OuterRadiusMm, length,
             inputs.PitchLinear, inputs.PitchQuadratic, inputs.PitchCubic);
-        return IsoDataRegions(inputs.InnerRadiusMm, inputs.OuterRadiusMm,
+        IReadOnlyList<DesignViewModel.DataRegionMm> regions = IsoDataRegions(
+            inputs.InnerRadiusMm, inputs.OuterRadiusMm,
             plan.MetadataEndLbaExclusive, plan.FileDataStartLba, plan.FilesystemEndLbaExclusive,
             FilesystemMetadataBudget.ReserveSectors(plan.FileCount),
             lba => geometry.RadiusAtArcLength(length * lba / inputs.TotalSectors));
+        long occupied = plan.FilesAtOuterRing
+            ? (long)plan.MetadataEndLbaExclusive + plan.FilesystemEndLbaExclusive - plan.FileDataStartLba
+            : plan.FilesystemEndLbaExclusive;
+        DiscDataContent content = DataContentInspector.Inspect(inputs.Directory);
+        return new DataRegionPlan(regions, content.Kind, plan.FilesAtOuterRing, occupied,
+            options.OutputSectors, plan.FileBytes, plan.FileCount, plan.DirectoryCount);
     }
 
-    private static IReadOnlyList<DesignViewModel.DataRegionMm> ComputeBluRay(DataRegionInputs inputs)
+    private static DataRegionPlan ComputeBluRay(DataRegionInputs inputs)
     {
         BluRayDiscParameters disc = new(
             checked((uint)inputs.TotalSectors),
@@ -134,9 +170,13 @@ internal static class DataRegionPlanner
         BluRayTrackGeometry geometry = new(disc);
         double innerMm = geometry.AtSector(startSector).RadiusMm;
         double outerMm = geometry.AtSector(endSector).RadiusMm;
-        return outerMm > innerMm
+        IReadOnlyList<DesignViewModel.DataRegionMm> regions = outerMm > innerMm
             ? [new DesignViewModel.DataRegionMm(innerMm, Math.Min(outerMm, disc.OuterRadiusMm))]
             : [];
+        long occupied = plan.DataEndSectorExclusive - plan.PartitionStartSector;
+        DiscDataContent content = DataContentInspector.Inspect(inputs.Directory);
+        return new DataRegionPlan(regions, content.Kind, plan.FilesAtOuterRing, occupied,
+            disc.OutputSectors, plan.FileBytes, plan.FileCount, plan.DirectoryCount);
     }
 
     /// <summary>Maps a filesystem plan's occupied LBAs to mm annuli: metadata (plus the

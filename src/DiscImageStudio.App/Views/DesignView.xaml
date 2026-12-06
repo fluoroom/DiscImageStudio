@@ -320,6 +320,54 @@
                                             </controls:VisibilityGate>
                                         </StackPanel>
                                     </controls:VisibilityGate>
+                                    <!-- Estimated occupancy from the same layout planner the
+                                         export and burn consume. The card carries the exact
+                                         capacity; the canvas badge repeats it over the artwork. -->
+                                    <controls:VisibilityGate IsOpen="{Binding HasDataEstimate}" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <Border Padding="10,8" Background="{DynamicResource Surface2Brush}"
+                                                    BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                                                    CornerRadius="{StaticResource RadiusChip}">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding DataKindLabel}"
+                                                                   Style="{StaticResource CompactText}"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                   FontWeight="SemiBold" TextWrapping="NoWrap"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding DataUsagePercentText}"
+                                                                   Style="{StaticResource CompactText}"
+                                                                   HorizontalAlignment="Right" Margin="8,0,0,0" />
+                                                    </Grid>
+                                                    <ProgressBar Style="{StaticResource CompactProgressBar}"
+                                                                 Minimum="0" Maximum="100"
+                                                                 Value="{Binding DataUsagePercentValue}" Margin="0,7,0,0" />
+                                                    <TextBlock Text="{Binding DataUsageText}"
+                                                               Style="{StaticResource MicroText}" Margin="0,7,0,0" />
+                                                    <TextBlock Text="{Binding DataUsageDetailText}"
+                                                               Style="{StaticResource MicroText}" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                            <controls:VisibilityGate IsOpen="{Binding HasDataContentHint}"
+                                                                     Margin="0,8,0,0">
+                                                <TextBlock Text="{Binding DataContentHint}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding DataContentHintIsWarning}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </controls:VisibilityGate>
+                                        </StackPanel>
+                                    </controls:VisibilityGate>
                                 </StackPanel>
                             </Border>
                         </controls:VisibilityGate>
@@ -334,6 +382,38 @@
                         ClipToBounds="True">
                     <Grid>
                         <controls:DiscDesignCanvas x:Name="DesignCanvas" />
+                        <!-- The same data estimate the files card shows, placed over the cut
+                             preview so the footprint and its share of the writable disc stay
+                             visible while the artwork is arranged. -->
+                        <controls:VisibilityGate HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                 Margin="10" IsOpen="{Binding HasDataEstimate}"
+                                                 IsHitTestVisible="False">
+                            <Border Padding="10,7"
+                                    Background="{DynamicResource Surface2Brush}"
+                                    BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusChip}" MaxWidth="190">
+                                <StackPanel Width="168">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding DataKindLabel}"
+                                                   Style="{StaticResource MicroText}"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding DataUsagePercentText}"
+                                                   Style="{StaticResource MicroText}"
+                                                   HorizontalAlignment="Right" Margin="8,0,0,0" />
+                                    </Grid>
+                                    <ProgressBar Style="{StaticResource CompactProgressBar}"
+                                                 Minimum="0" Maximum="100"
+                                                 Value="{Binding DataUsagePercentValue}" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding DataUsageSizeText}"
+                                               Style="{StaticResource MicroText}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </controls:VisibilityGate>
                         <!-- The tone module's file-region legend sits in the canvas corner:
                              it describes the blue zones without taking rail height. -->
                         <controls:VisibilityGate HorizontalAlignment="Left" VerticalAlignment="Bottom"

@@ -224,32 +224,16 @@ public partial class ExportViewModel : ObservableObject
 
     private void BrowseData()
     {
-        if (IsCd)
+        string? picked = IsCd
+            ? _shell.Dialogs?.PickFolder(L.T("选择要放入 CD 数据盘的文件夹"))
+            : IsBluRay
+                ? _shell.Dialogs?.PickFolder(L.T("选择要放入蓝光盘的文件夹"))
+                : _shell.Dialogs?.PickFolder(L.T("选择要放入 DVD 的文件夹"));
+        if (picked is not null)
         {
-            string? picked = _shell.Dialogs?.PickFolder(L.T("选择要放入 CD 数据盘的文件夹"));
-            if (picked is not null)
-            {
-                _state.CdDataDirectory = picked;
-            }
-
-            return;
-        }
-
-        if (IsBluRay)
-        {
-            string? picked = _shell.Dialogs?.PickFolder(L.T("选择要放入蓝光盘的文件夹"));
-            if (picked is not null)
-            {
-                _state.BdDataDirectory = picked;
-            }
-
-            return;
-        }
-
-        string? dvdFolder = _shell.Dialogs?.PickFolder(L.T("选择要放入 DVD 的文件夹"));
-        if (dvdFolder is not null)
-        {
-            _state.DvdDataDirectory = dvdFolder;
+            // The design view model owns normalization (VIDEO_TS -> parent) and the
+            // DVD-Video inner placement rule, so the picker and folder drops agree.
+            _design.SetDataDirectory(picked);
         }
     }
 

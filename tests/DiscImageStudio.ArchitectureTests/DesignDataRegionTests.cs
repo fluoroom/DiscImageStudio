@@ -176,7 +176,7 @@ internal static class DesignDataRegionTests
         OpticalDiscFamily family, string directory, bool filesAtOuterRing,
         long totalSectors, long usableSectors, double innerMm, double outerMm)
         => DataRegionPlanner.Compute(new DataRegionInputs(family, directory, "GUIDE", filesAtOuterRing,
-            totalSectors, usableSectors, innerMm, outerMm, 0, 0, 0))
+            totalSectors, usableSectors, innerMm, outerMm, 0, 0, 0))?.Regions
             ?? throw new InvalidOperationException("Expected the guide to return regions.");
 
     private static double RadiusAt(CdDiscParameters parameters, uint lba)

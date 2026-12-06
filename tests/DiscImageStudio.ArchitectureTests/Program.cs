@@ -144,6 +144,12 @@ if (args is ["--test-data-region"])
     return;
 }
 
+if (args is ["--test-data-content"])
+{
+    DataContentEstimateTests.Run();
+    return;
+}
+
 if (args is ["--test-hybrid-parity"])
 {
     HybridDrawingParityTests.Run();
@@ -365,6 +371,7 @@ PopupLocalizationTests.Run();
 AppSettingsTests.Run();
 FilesystemMetadataBudgetTests.Run();
 DesignDataRegionTests.Run();
+DataContentEstimateTests.Run();
 LocalizationTests.Run();
 ThemePaletteTests.Run();
 TempFilesCacheTests.Run();

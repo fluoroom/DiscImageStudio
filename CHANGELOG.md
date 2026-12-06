@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### 中文
+
+- 设计页随盘文件区新增内容识别：包含 `VIDEO_TS` 的文件夹按 DVD-Video 处理并固定放在光盘起始位置，直接选择 `VIDEO_TS` 文件夹时自动改用其上级目录；只含音频文件的文件夹会标注为音频文件，并提示其仍按普通数据写入。
+- 设计页文件卡与画布角标新增预计占用预览：按真实布局计划显示文件系统元数据与文件区的容量、占可用容量的百分比及文件／目录数量。外圈放置时不计中间留空的绘图区，写入起始位置仍为内圈。
+- 设计页支持把文件夹拖放到页面来设置随盘数据，与文件夹选择按钮共用同一套路径规范化和内圈规则。
+
+### English
+
+- The design page's disc-files section now recognizes content: a folder containing `VIDEO_TS` is treated as DVD-Video and kept at the start of the disc, and selecting the `VIDEO_TS` folder itself normalizes to its parent. Audio-only folders are labeled as audio files with a reminder that they are still written as ordinary data.
+- The disc-files card and a canvas badge now preview estimated occupancy from the real layout plan: filesystem metadata plus file extents, their percentage of the usable disc, and file/directory counts. Outer-ring placement excludes the artwork gap between the two zones while the filesystem still starts at the inner edge.
+- Dropping a folder on the design page now sets the on-disc data folder, sharing the same path normalization and inner-ring rule as the folder picker.
+
 ## [1.8.0] - 2026-12-02
 
 ### 中文

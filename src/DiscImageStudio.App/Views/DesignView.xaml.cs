@@ -89,18 +89,21 @@ public partial class DesignView : UserControl
         }
     }
 
-    // Claim file drops at the page level. Every other drag is refused explicitly: the page
-    // is the drop target for its whole area, so leaving one unhandled would keep the
-    // source's copy cursor while the drop itself does nothing. Layer reordering uses mouse
-    // capture rather than WPF file drag-and-drop.
+    // Claim file and folder drops at the page level. Every other drag is refused explicitly:
+    // the page is the drop target for its whole area, so leaving one unhandled would keep the
+    // source's copy cursor while the drop itself does nothing. A single folder becomes the
+    // on-disc data folder (the design page's shortcut for adding disc content); image files
+    // join the layer stack. Layer reordering uses mouse capture rather than WPF file
+    // drag-and-drop.
     private void OnImageDragOver(object sender, DragEventArgs e)
     {
         e.Effects = DragDropEffects.None;
         e.Handled = true;
 
-        // Hover checks extensions only: the drop repeats the filter with File.Exists, so a
-        // network share is not stat'ed on every DragOver tick.
-        if (CanAcceptDrop(e) && GetDroppedPaths(e.Data) is { } paths && paths.Any(IsImagePath))
+        // Hover checks extensions and directory names only: the drop repeats the filter with
+        // File.Exists / Directory.Exists, so a network share is not stat'ed on every tick.
+        if (CanAcceptDrop(e) && GetDroppedPaths(e.Data) is { } paths
+            && (paths.Any(IsImagePath) || paths.Length == 1 && Directory.Exists(paths[0])))
         {
             e.Effects = DragDropEffects.Copy;
         }
@@ -116,13 +119,18 @@ public partial class DesignView : UserControl
         }
 
         string[] images = paths.Where(IsImagePath).Where(File.Exists).ToArray();
-        if (images.Length == 0)
+        if (images.Length > 0)
         {
+            _ = _viewModel.ImportImagesAsync(images);
+            e.Effects = DragDropEffects.Copy;
             return;
         }
 
-        _ = _viewModel.ImportImagesAsync(images);
-        e.Effects = DragDropEffects.Copy;
+        if (paths.Length == 1 && Directory.Exists(paths[0])
+            && _viewModel.SetDataDirectory(paths[0]))
+        {
+            e.Effects = DragDropEffects.Copy;
+        }
     }
 
     private bool CanAcceptDrop(DragEventArgs e) =>

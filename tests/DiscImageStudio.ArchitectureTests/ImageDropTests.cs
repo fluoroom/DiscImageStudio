@@ -13,7 +13,7 @@ internal static class ImageDropTests
     internal static void Run()
     {
         WpfTestHost.Run(CheckDrop);
-        Console.WriteLine("image-drop: multiple files, filtering, fitting, failure feedback, vanished files and busy guard passed");
+        Console.WriteLine("image-drop: multiple files, filtering, fitting, failure feedback, vanished files, folder data and busy guard passed");
     }
 
     private static void CheckDrop()
@@ -82,6 +82,18 @@ internal static class ImageDropTests
                 == DragDropEffects.None, "drop re-checks that the image still exists");
             Require(shell.Design.Layers.Count == 2, "a vanished image adds no layer");
 
+            string discFiles = Path.Combine(root, "disc-files");
+            Directory.CreateDirectory(discFiles);
+            File.WriteAllText(Path.Combine(discFiles, "readme.txt"), "disc data");
+            DataObject folder = new(DataFormats.FileDrop, new[] { discFiles });
+            Require(Raise(view, folder, DragDrop.PreviewDragOverEvent).Effects == DragDropEffects.Copy,
+                "folder hover offers disc data");
+            Require(Raise(view, folder, DragDrop.PreviewDropEvent).Effects == DragDropEffects.Copy,
+                "folder drop is accepted");
+            Require(shell.State.CdDataDirectory == discFiles,
+                "folder drop becomes the on-disc data folder");
+            Require(shell.Design.Layers.Count == 2, "folder drop does not add image layers");
+
             bool importStateChanged = false;
             shell.Design.ImportImagesCommand.CanExecuteChanged += (_, _) => importStateChanged = true;
             shell.SetBusy(true);
@@ -96,6 +108,7 @@ internal static class ImageDropTests
         }
         finally
         {
+            shell.State.CdDataDirectory = string.Empty;
             shell.Design.ClearLayers();
             Directory.Delete(root, recursive: true);
         }
